@@ -5,13 +5,13 @@ build plain, JSON-serializable data and hand it to :func:`emit`, which either du
 JSON to stdout or delegates to the command's Rich renderer.
 """
 
+import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Annotated, Any, NoReturn
 
-import orjson
 import typer
 from rich.console import Console
 
@@ -265,7 +265,7 @@ def emit_error(ctx: typer.Context, message: str, **fields: Any) -> NoReturn:
     """
     app_ctx = get_ctx(ctx)
     if app_ctx.is_json:
-        print(orjson.dumps({"error": message, **fields}, option=orjson.OPT_INDENT_2).decode())
+        print(json.dumps({"error": message, **fields}, indent=2, ensure_ascii=False))
     else:
         app_ctx.scan_console.print(f"[red]{message}[/red]")
     raise typer.Exit(code=1)
@@ -286,6 +286,6 @@ def emit(
     """
     if get_ctx(ctx).is_json:
         payload = {"summary": summary, **data} if summary is not None else data
-        print(orjson.dumps(payload, option=orjson.OPT_INDENT_2).decode())
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
     else:
         render_rich()
